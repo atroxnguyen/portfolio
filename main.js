@@ -1,5 +1,8 @@
 // Language toggle (VI default) + reveal-on-scroll + copy-to-clipboard. Vanilla JS.
 (function () {
+  // style.css hides cards for the reveal effect only under html.js, so the page
+  // stays fully readable if this script never loads.
+  document.documentElement.classList.add("js");
   const KEY = "lang";
   const TITLES = {
     vi: "Nguyễn Ngô Đại Phúc — Nhân viên Nhân sự Tổng hợp",

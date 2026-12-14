@@ -6,7 +6,8 @@
   --bg: #f6f7f9;
   --card: #ffffff;
   --line: #dde3ec;
-  --accent: #b7791f;      /* amber, darkened for contrast on white */
+  --accent: #b7791f;      /* amber for borders and dots (non-text: needs 3:1, has 3.64:1) */
+  --accent-text: #8f5b14; /* darker amber for small text on white: 5.72:1 (WCAG AA 4.5:1) */
   --accent-soft: #fff3dd;
   --shadow: 0 8px 24px rgba(21, 34, 56, 0.08);
   --maxw: 1000px;
@@ -47,6 +48,7 @@ body.en [data-lang="vi"] { display: none; }
   padding: 4px 12px; cursor: pointer;
 }
 .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--navy); }
+.lang-short { display: none; }   /* full language names on wide screens, VI / EN on phones (see mobile block) */
 
 /* ---- hero ---- */
 .hero {
@@ -74,6 +76,10 @@ body.en [data-lang="vi"] { display: none; }
   color: rgba(255,255,255,0.85); font-size: 1.02rem;
 }
 .hero .usp strong { color: #fff; }
+.hero .asof {
+  max-width: 640px; margin: 10px auto 0;
+  color: rgba(255,255,255,0.75); font-size: 0.8rem;
+}
 
 .stats {
   list-style: none; margin: 34px auto 0; padding: 0;
@@ -123,10 +129,11 @@ h2 {
 }
 .case h3 { margin: 0; font-size: 1.15rem; }
 .case .meta { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+.case .headline { margin: 6px 0 0; font-size: 0.95rem; font-weight: 700; color: var(--navy); }
 .case dl { margin: 10px 0 0; }
 .case dt {
   font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--accent); margin-top: 14px;
+  color: var(--accent-text); margin-top: 14px;
 }
 .case dd { margin: 4px 0 0; }
 .case .result {
@@ -211,13 +218,15 @@ footer { text-align: center; padding: 26px 20px 34px; color: var(--muted); font-
 footer p { margin: 4px 0; }
 .fineprint { font-size: 0.78rem; }
 
-/* ---- reveal on scroll ---- */
-.card, .timeline li { opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.5s; }
-.card.visible, .timeline li.visible { opacity: 1; transform: none; }
+/* ---- reveal on scroll ----
+   Hidden only after main.js has run (it puts class "js" on <html>). If the script
+   fails to load, every card stays visible instead of the page looking empty. */
+.js .card, .js .timeline li { opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.5s; }
+.js .card.visible, .js .timeline li.visible { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .card, .timeline li { opacity: 1; transform: none; transition: none; }
+  .js .card, .js .timeline li { opacity: 1; transform: none; transition: none; }
   /* Logo phong to khi ro chuot cung la chuyen dong - phai tat theo. */
   .logo-grid img, .case-logo, .tl-logo img { transition: none; }
   .logo-grid a:hover img,
@@ -225,15 +234,28 @@ footer p { margin: 4px 0; }
   .tl-logo:hover img { transform: none; }
 }
 
+/* Print / "Save as PDF": browsers drop background colours by default, so white-on-navy
+   parts would print white on white. Switch them to dark text on white. */
 @media print {
-  .card, .timeline li { opacity: 1 !important; transform: none !important; }
-  .topbar { position: static; }
+  .card, .timeline li, .js .card, .js .timeline li { opacity: 1 !important; transform: none !important; }
+  .topbar { display: none; }   /* links and language buttons do nothing on paper */
+  body { background: #fff; }
+  .hero { background: #fff; color: var(--ink); padding: 0 0 16px; }
+  .hero .role, .hero .usp, .hero .usp strong, .hero .asof, .stats span { color: var(--ink); }
+  .eyebrow, .stats b { color: var(--accent-text); }
+  .stats li { background: #fff; border-color: var(--line); }
+  .btn, .btn-primary, #contact .btn-primary { background: #fff; color: var(--ink); border-color: var(--ink); }
+  .projects thead th { background: #fff; color: var(--ink); border-bottom: 2px solid var(--ink); }
+  .card { box-shadow: none; }
+  .card, .timeline li, .projects tr, .logo-grid li { break-inside: avoid; }
 }
 
 /* ---- mobile ---- */
 @media (max-width: 640px) {
   .topnav { gap: 4px 12px; }
   .topnav a { font-size: 0.75rem; }
+  .lang-full { display: none; }
+  .lang-short { display: inline; }
   .hero { padding: 32px 16px 36px; }
   .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .stats b { font-size: 1.5rem; }
